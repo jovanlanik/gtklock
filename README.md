@@ -20,6 +20,7 @@ gtklock is available on these repositories:
 
 - Arch: `# pacman -S gtklock`
 - Gentoo: `# emerge --ask gui-apps/gtklock` (in [GURU repository](https://wiki.gentoo.org/wiki/Project:GURU))
+- openSUSE: `# zypper install gtklock`
 - Void: `# xbps-install gtklock`
 
 ❤️ __Please submit an installation command for your distro!__
@@ -40,6 +41,7 @@ $ ninja -C builddir
 - Arch: `# pacman -S gcc meson pkgconf scdoc pam wayland gtk3 gtk-session-lock`
 - Debian / Ubuntu: `# apt-get install gcc libaudit-dev meson scdoc libpam0g-dev libwayland-dev libgtk-4-dev lib-gtk-session-lock-dev`
 - Fedora: `# dnf install gcc meson pkgconf scdoc pam-devel wayland-devel gtk3-devel`, install gtk-session-lock manually
+- openSUSE: `# zypper install gcc meson pkgconf scdoc pam-devel wayland-devel gtk3-devel gtk-session-lock-devel`
 - Void: `# xbps-install gcc meson pkgconf scdoc pam-devel wayland-devel gtk+3-devel gtk-session-lock-devel`
 
 ❤️ __Please submit an dependency installation command for your distro!__
