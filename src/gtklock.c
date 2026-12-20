@@ -34,9 +34,15 @@ void gtklock_focus_window(struct GtkLock *gtklock, struct Window* win) {
 void gtklock_update_clocks(struct GtkLock *gtklock) {
 	GDateTime *time = g_date_time_new_now_local();
 	if(time == NULL) return;
-	if(gtklock->time) g_free(gtklock->time);
-	gtklock->time = g_date_time_format(time, gtklock->time_format ? gtklock->time_format : "%R");
+	gchar *text = g_date_time_format(time, gtklock->time_format ? gtklock->time_format : "%R");
 	g_date_time_unref(time);
+	// GtkLabel redraws on every set_text, even with the same text: skip unchanged values
+	if(g_strcmp0(text, gtklock->time) == 0) {
+		g_free(text);
+		return;
+	}
+	g_free(gtklock->time);
+	gtklock->time = text;
 
 	for(guint idx = 0; idx < gtklock->windows->len; idx++) {
 		struct Window *ctx = g_array_index(gtklock->windows, struct Window *, idx);
@@ -47,9 +53,14 @@ void gtklock_update_clocks(struct GtkLock *gtklock) {
 void gtklock_update_dates(struct GtkLock *gtklock) {
 	GDateTime *date = g_date_time_new_now_local();
 	if(date == NULL) return;
-	if(gtklock->date) g_free(gtklock->date);
-	gtklock->date = g_date_time_format(date, gtklock->date_format ? gtklock->date_format : "%a, %b %d");
+	gchar *text = g_date_time_format(date, gtklock->date_format ? gtklock->date_format : "%a, %b %d");
 	g_date_time_unref(date);
+	if(g_strcmp0(text, gtklock->date) == 0) {
+		g_free(text);
+		return;
+	}
+	g_free(gtklock->date);
+	gtklock->date = text;
 
 	for(guint idx = 0; idx < gtklock->windows->len; idx++) {
 		struct Window *ctx = g_array_index(gtklock->windows, struct Window *, idx);
