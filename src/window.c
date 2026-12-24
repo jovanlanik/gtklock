@@ -287,6 +287,15 @@ static gboolean window_enter_notify(GtkWidget *widget, gpointer data) {
 	return FALSE;
 }
 
+// Compositors may keep keyboard focus on a different lock surface than the
+// one showing the form, so pass key events on to the focused window.
+static gboolean window_key_event(GtkWidget *widget, GdkEvent *event, gpointer data) {
+	struct Window *win = gtklock->focused_window;
+	if(win == NULL || win->window == widget) return FALSE;
+	gtk_widget_event(win->window, event);
+	return TRUE;
+}
+
 #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
 
 struct Window *create_window(GdkMonitor *monitor) {
@@ -298,6 +307,8 @@ struct Window *create_window(GdkMonitor *monitor) {
 	w->window = gtk_application_window_new(gtklock->app);
 
 	g_signal_connect(w->window, "destroy", G_CALLBACK(window_destroy_notify), NULL);
+	g_signal_connect(w->window, "key-press-event", G_CALLBACK(window_key_event), NULL);
+	g_signal_connect(w->window, "key-release-event", G_CALLBACK(window_key_event), NULL);
 	if(gtklock->follow_focus)
 		g_signal_connect(w->window, "enter-notify-event", G_CALLBACK(window_enter_notify), NULL);
 	if(gtklock->use_idle_hide || gtklock->hidden || gtklock->idle_command) {
