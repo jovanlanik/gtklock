@@ -172,6 +172,8 @@ static gpointer window_pw_wait(gpointer data) {
 				}
 				break;
 			case PW_WAIT:
+				// auth_pw_check() doesn't block, don't spin while PAM is busy
+				g_usleep(10 * 1000);
 				break;
 		}
 	}
