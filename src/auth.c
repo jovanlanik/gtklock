@@ -105,7 +105,7 @@ static void auth_child(const char *s, int *err, int *out) {
 	exit(EXIT_FAILURE);
 }
 
-enum pwcheck auth_pw_check(const char *s) {
+static enum pwcheck auth_pw_check_internal(const char *s) {
 	static pipe_t err_pipe;
 	static pipe_t out_pipe;
 	static pid_t pid = -2;
@@ -163,7 +163,7 @@ enum pwcheck auth_pw_check(const char *s) {
 	}
 
 	int status;
-	if(waitpid(pid, &status, WNOHANG) != 0 && WIFEXITED(status)) {
+	if(waitpid(pid, &status, WNOHANG) == pid && WIFEXITED(status)) {
 		pid = -2;
 		if(WEXITSTATUS(status) == EXIT_SUCCESS) return PW_SUCCESS;
 		else return PW_FAILURE;
@@ -171,3 +171,12 @@ enum pwcheck auth_pw_check(const char *s) {
 	return PW_WAIT;
 }
 
+// Overlapping unlock attempts call this from separate worker threads, but it
+// drives a single child through static state. Serialize so they can't race.
+enum pwcheck auth_pw_check(const char *s) {
+	static GMutex mutex;
+	g_mutex_lock(&mutex);
+	enum pwcheck ret = auth_pw_check_internal(s);
+	g_mutex_unlock(&mutex);
+	return ret;
+}
