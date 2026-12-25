@@ -292,6 +292,16 @@ static gboolean window_enter_notify(GtkWidget *widget, gpointer data) {
 static gboolean window_key_event(GtkWidget *widget, GdkEvent *event, gpointer data) {
 	struct Window *win = gtklock->focused_window;
 	if(win == NULL || win->window == widget) return FALSE;
+
+	// Tab gets stuck on buttons if GTK thinks the window isn't focused
+	if(!gtk_window_has_toplevel_focus(GTK_WINDOW(win->window))) {
+		GdkEvent *focus = gdk_event_new(GDK_FOCUS_CHANGE);
+		focus->focus_change.window = g_object_ref(gtk_widget_get_window(win->window));
+		focus->focus_change.in = TRUE;
+		gtk_widget_event(win->window, focus);
+		gdk_event_free(focus);
+	}
+
 	gtk_widget_event(win->window, event);
 	return TRUE;
 }
