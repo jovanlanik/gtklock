@@ -284,6 +284,9 @@ static gboolean entry_button_press(GtkWidget *widget, GdkEventButton *event, gpo
 
 static gboolean window_enter_notify(GtkWidget *widget, gpointer data) {
 	struct Window *win = window_by_widget(widget);
+	// GTK also sends this when a button is pressed with the keyboard
+	if(win == gtklock->focused_window) return FALSE;
+
 	gtk_entry_grab_focus_without_selecting(GTK_ENTRY(win->input_field));
 	gtklock_focus_window(gtklock, win);
 	return FALSE;
