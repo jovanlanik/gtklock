@@ -163,10 +163,11 @@ static enum pwcheck auth_pw_check_internal(const char *s) {
 	}
 
 	int status;
-	if(waitpid(pid, &status, WNOHANG) == pid && WIFEXITED(status)) {
+	if(waitpid(pid, &status, WNOHANG) == pid) {
 		pid = -2;
-		if(WEXITSTATUS(status) == EXIT_SUCCESS) return PW_SUCCESS;
-		else return PW_FAILURE;
+		// A PAM module can crash the child, that has to count as a failed attempt
+		if(WIFEXITED(status) && WEXITSTATUS(status) == EXIT_SUCCESS) return PW_SUCCESS;
+		return PW_FAILURE;
 	}
 	return PW_WAIT;
 }
